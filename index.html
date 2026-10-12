@@ -124,6 +124,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      user-select: none;
     }
 
     .modern-btn:hover {
@@ -159,6 +160,8 @@
       padding: 8px;
       border-radius: 5px;
       min-height: 80px;
+      max-height: 180px;
+      overflow-y: auto;
       font-size: 12px;
       line-height: 1.4;
     }
@@ -315,17 +318,16 @@
     }
 
     .modal-window {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      position: fixed;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 12px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5);
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6), 0 8px 10px -6px rgba(0,0,0,0.6);
       z-index: 100;
       display: none;
       overflow: hidden;
+      touch-action: none;
+      max-height: 90vh;
     }
 
     #deviceEntryModal { width: 580px; }
@@ -339,8 +341,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      cursor: move;
+      cursor: grab;
+      user-select: none;
       border-bottom: 1px solid var(--panel-border);
+    }
+
+    .modal-titlebar:active {
+      cursor: grabbing;
     }
 
     .modal-body {
@@ -348,6 +355,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      max-height: 80vh;
+      overflow-y: auto;
     }
 
     .pin-table-container {
@@ -390,6 +399,17 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 4px;
+    }
+
+    .node-color-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: #000;
+      margin: 2px 3px 2px 0;
+      text-shadow: 0 0 2px rgba(255,255,255,0.6);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
 
     input[type="file"] { display: none; }
@@ -436,6 +456,7 @@
         <button class="modern-btn primary" id="btnFullView" style="grid-column: span 2;">Full View</button>
         <button class="modern-btn" id="btnZoomIn">Zoom In (+)</button>
         <button class="modern-btn" id="btnZoomOut">Zoom Out (-)</button>
+        <button class="modern-btn" id="btnRotateViewGrid" style="grid-column: span 2; background: #0d9488; border-color: #14b8a6;">🔄 Rotate (0°)</button>
         <button class="modern-btn" id="btnZoomToHighlights" style="grid-column: span 2; background: #0284c7; border-color: #38bdf8;">Zoom To Highlights</button>
         <button class="modern-btn" id="btnClearHighlights" style="grid-column: span 2; background: #b91c1c; border-color: #ef4444;">Clear Highlights</button>
       </div>
@@ -507,6 +528,7 @@
           <option value="TOP">Top View</option>
           <option value="BOTTOM" selected>Bottom View</option>
         </select>
+        <button class="modern-btn" id="btnRotateView" style="padding: 3px 8px; background: #0d9488; border-color: #14b8a6;">🔄 Rotate (0°)</button>
         <span style="margin-left: auto; color: var(--text-muted);">Nodes: <strong id="statNodes" style="color: var(--text-main);">0</strong> | Components/Pins: <strong id="statPins" style="color: var(--text-main);">0</strong> | Zoom: <strong id="statZoom" style="color: var(--accent-blue);">100%</strong></span>
       </div>
 
@@ -523,12 +545,11 @@
         </div>
 
         <div id="deviceEntryModal" class="modal-window">
-          <div class="modal-titlebar" id="modalTitleBar">
+          <div class="modal-titlebar">
             <span>Device Entry Form</span>
             <span style="cursor: pointer; padding: 0 4px;" id="closeModalBtn">✕</span>
           </div>
           <div class="modal-body">
-            
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px;">
               <button class="modern-btn" id="modalConnectedDevsBtn" style="background: #2563eb; color: white; padding: 4px 10px; font-size: 11px;">
                 🔗 Connected Devices
@@ -579,14 +600,13 @@
         </div>
 
         <div id="shortFinderModal" class="modal-window">
-          <div class="modal-titlebar" id="shortModalTitleBar">
+          <div class="modal-titlebar">
             <span>⚡ ICT Short Finder Tool</span>
             <span style="cursor: pointer; padding: 0 4px;" id="closeShortModalBtn">✕</span>
           </div>
           <div class="modal-body">
-            
             <div style="font-size: 11px; color: var(--text-muted);">
-              Paste raw ICT Short failure log snippet OR enter From/To nodes manually to highlight shorted pins and suspect common ICs!
+              Paste raw ICT Short failure log snippet OR enter From/To nodes manually to highlight shorted pins with distinct node colors!
             </div>
 
             <div class="form-row" style="align-items: flex-start; flex-direction: column;">
@@ -604,7 +624,7 @@
               <input type="text" id="shortToNodeInput" placeholder='e.g. "$3N21442" or $3N21442'>
             </div>
 
-            <div id="shortSummaryPanel" style="background: #020617; border: 1px solid var(--panel-border); border-radius: 6px; padding: 8px; font-size: 11px; line-height: 1.5; display: none;">
+            <div id="shortSummaryPanel" style="background: #020617; border: 1px solid var(--panel-border); border-radius: 6px; padding: 8px; font-size: 11px; line-height: 1.5; display: none; max-height: 200px; overflow-y: auto;">
             </div>
 
             <div class="modal-buttons">
@@ -621,6 +641,34 @@
   </div>
 
   <script>
+    // Full User Color Palette List
+    const SHORT_PALETTE = [
+      { name: "Cyan", hex: "#00FFFF" },
+      { name: "Gold", hex: "#FFD700" },
+      { name: "Chartreuse", hex: "#7FFF00" },
+      { name: "DeepPink", hex: "#FF1493" },
+      { name: "SpringGreen", hex: "#00FF7F" },
+      { name: "OrangeRed", hex: "#FF4500" },
+      { name: "MediumOrchid", hex: "#BA55D3" },
+      { name: "DeepSkyBlue", hex: "#00BFFF" },
+      { name: "HotPink", hex: "#FF69B4" },
+      { name: "Turquoise", hex: "#40E0D0" },
+      { name: "Yellow", hex: "#FFFF00" },
+      { name: "Coral", hex: "#FF7F50" },
+      { name: "DodgerBlue", hex: "#1E90FF" },
+      { name: "Lime", hex: "#00FF00" },
+      { name: "MediumSpringGreen", hex: "#00FA9A" },
+      { name: "Violet", hex: "#EE82EE" },
+      { name: "Aquamarine", hex: "#7FFFD4" },
+      { name: "Tomato", hex: "#FF6347" },
+      { name: "MediumSlateBlue", hex: "#7B68EE" },
+      { name: "LightSalmon", hex: "#FFA07A" },
+      { name: "Plum", hex: "#DDA0DD" },
+      { name: "GreenYellow", hex: "#ADFF2F" },
+      { name: "SkyBlue", hex: "#87CEEB" },
+      { name: "YellowGreen", hex: "#9ACD32" }
+    ];
+
     function cleanNodeName(str) {
       if (!str) return '';
       return str.trim().replace(/^["']|["']$/g, '').replace(/["']/g, '').trim();
@@ -635,6 +683,7 @@
       allPins: [],
       boardOutline: [],
       currentSide: 'BOTTOM',
+      rotation: 0,
       visibility: {
         topPins: true,
         bottomPins: true,
@@ -650,7 +699,7 @@
       selectedComponent: null,
       highlightedNode: null,
       modalViewMode: 'component',
-      shortHighlight: null
+      shortHighlight: null // { nodeColorMap, fromNodes, toNodes, commonDevices }
     };
 
     let dragStartPos = { x: 0, y: 0 };
@@ -1078,24 +1127,37 @@
     }
 
     function zoomToBounds(minX, maxX, minY, maxY, padding = 40) {
-      const boardW = Math.max(maxX - minX, 100);
-      const boardH = Math.max(maxY - minY, 100);
+      const worldW = Math.max(maxX - minX, 100);
+      const worldH = Math.max(maxY - minY, 100);
+
+      const isRotated90 = (state.rotation === 90 || state.rotation === 270);
+      const effW = isRotated90 ? worldH : worldW;
+      const effH = isRotated90 ? worldW : worldH;
 
       const availW = mainCanvas.width - (padding * 2);
       const availH = mainCanvas.height - (padding * 2);
 
       if (availW <= 0 || availH <= 0) return;
 
-      const scaleX = availW / boardW;
-      const scaleY = availH / boardH;
+      const scaleX = availW / effW;
+      const scaleY = availH / effH;
       const scale = Math.min(scaleX, scaleY);
+
+      state.transform.scale = scale;
 
       const midX = (minX + maxX) / 2;
       const midY = (minY + maxY) / 2;
+      const boardCenterX = (state.bounds.minX + state.bounds.maxX) / 2;
 
-      state.transform.scale = scale;
-      state.transform.x = (mainCanvas.width / 2) - (midX * scale);
-      state.transform.y = (mainCanvas.height / 2) + (midY * scale);
+      let X2 = (state.currentSide === 'BOTTOM') ? (boardCenterX * 2 - midX) * scale : midX * scale;
+      let Y2 = -midY * scale;
+
+      const rad = (state.rotation * Math.PI) / 180;
+      const X1 = X2 * Math.cos(rad) - Y2 * Math.sin(rad);
+      const Y1 = X2 * Math.sin(rad) + Y2 * Math.cos(rad);
+
+      state.transform.x = (mainCanvas.width / 2) - X1;
+      state.transform.y = (mainCanvas.height / 2) - Y1;
 
       scheduleRender();
     }
@@ -1120,17 +1182,12 @@
         highlightPins.push(state.selectedPin);
       }
 
-      if (state.shortHighlight) {
+      if (state.shortHighlight && state.shortHighlight.nodeColorMap) {
         const sh = state.shortHighlight;
-        const fromObj = state.nodeMap[sh.fromNode] || state.nodeMap[cleanNodeName(sh.fromNode)];
-        if (fromObj && fromObj.pins) highlightPins.push(...fromObj.pins);
-
-        if (sh.toNodes) {
-          sh.toNodes.forEach(tn => {
-            const toObj = state.nodeMap[tn] || state.nodeMap[cleanNodeName(tn)];
-            if (toObj && toObj.pins) highlightPins.push(...toObj.pins);
-          });
-        }
+        Object.keys(sh.nodeColorMap).forEach(nodeName => {
+          const nObj = state.nodeMap[nodeName] || state.nodeMap[cleanNodeName(nodeName)];
+          if (nObj && nObj.pins) highlightPins.push(...nObj.pins);
+        });
 
         if (sh.commonDevices) {
           sh.commonDevices.forEach(cd => {
@@ -1179,6 +1236,14 @@
       state.selectedPin = null;
       state.shortHighlight = null;
       document.getElementById('notesBox').innerText = `Notes: No object was selected.`;
+      scheduleRender();
+    }
+
+    function rotateBoard() {
+      state.rotation = (state.rotation + 90) % 360;
+      const label = `🔄 Rotate (${state.rotation}°)`;
+      document.getElementById('btnRotateView').innerText = label;
+      document.getElementById('btnRotateViewGrid').innerText = label;
       scheduleRender();
     }
 
@@ -1258,31 +1323,53 @@
       }, 100);
     });
 
-    function getVisibleWorldBounds() {
-      const w = mainCanvas.width;
-      const h = mainCanvas.height;
+    function screenToWorld(clientX, clientY) {
+      const rect = mainCanvas.getBoundingClientRect();
+      const cx = clientX - rect.left;
+      const cy = clientY - rect.top;
+
       const scale = state.transform.scale;
       const tx = state.transform.x;
       const ty = state.transform.y;
 
-      let y1 = (ty - 0) / scale;
-      let y2 = (ty - h) / scale;
-      let minY = Math.min(y1, y2) - 500;
-      let maxY = Math.max(y1, y2) + 500;
+      const X1 = cx - tx;
+      const Y1 = cy - ty;
 
-      let minX, maxX;
+      const rad = (state.rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+
+      const X2 = X1 * cos + Y1 * sin;
+      const Y2 = -X1 * sin + Y1 * cos;
+
+      const boardCenterX = (state.bounds.minX + state.bounds.maxX) / 2;
+
+      let worldX, worldY;
       if (state.currentSide === 'BOTTOM') {
-        const boardCenterX = (state.bounds.minX + state.bounds.maxX) / 2;
-        let x1 = boardCenterX * 2 - (0 - tx) / scale;
-        let x2 = boardCenterX * 2 - (w - tx) / scale;
-        minX = Math.min(x1, x2) - 500;
-        maxX = Math.max(x1, x2) + 500;
+        worldX = boardCenterX * 2 - (X2 / scale);
+        worldY = -Y2 / scale;
       } else {
-        let x1 = (0 - tx) / scale;
-        let x2 = (w - tx) / scale;
-        minX = Math.min(x1, x2) - 500;
-        maxX = Math.max(x1, x2) + 500;
+        worldX = X2 / scale;
+        worldY = -Y2 / scale;
       }
+
+      return { worldX, worldY };
+    }
+
+    function getVisibleWorldBounds() {
+      const w = mainCanvas.width;
+      const h = mainCanvas.height;
+      const rect = mainCanvas.getBoundingClientRect();
+
+      const c1 = screenToWorld(rect.left, rect.top);
+      const c2 = screenToWorld(rect.left + w, rect.top);
+      const c3 = screenToWorld(rect.left + w, rect.top + h);
+      const c4 = screenToWorld(rect.left, rect.top + h);
+
+      const minX = Math.min(c1.worldX, c2.worldX, c3.worldX, c4.worldX) - 500;
+      const maxX = Math.max(c1.worldX, c2.worldX, c3.worldX, c4.worldX) + 500;
+      const minY = Math.min(c1.worldY, c2.worldY, c3.worldY, c4.worldY) - 500;
+      const maxY = Math.max(c1.worldY, c2.worldY, c3.worldY, c4.worldY) + 500;
 
       return { minX, maxX, minY, maxY };
     }
@@ -1293,6 +1380,10 @@
 
       mainCtx.save();
       mainCtx.translate(state.transform.x, state.transform.y);
+
+      if (state.rotation) {
+        mainCtx.rotate((state.rotation * Math.PI) / 180);
+      }
 
       if (state.currentSide === 'BOTTOM') {
         const boardCenterX = (state.bounds.minX + state.bounds.maxX) / 2;
@@ -1339,10 +1430,10 @@
         const isBottom = comp.side === 'BOTTOM';
         const showComp = (isTop && state.visibility.topComp) || (isBottom && state.visibility.bottomComp);
         const isSelectedComp = isCompActive && comp.name === state.selectedComponent.name;
-        const isShortSuspectComp = isShortActive && state.shortHighlight.commonDevices.includes(comp.name);
+        const isShortSuspectComp = isShortActive && state.shortHighlight.commonDevices && state.shortHighlight.commonDevices.includes(comp.name);
         const isCompHighlighted = isSelectedComp || isShortSuspectComp;
 
-        if ((showComp || isCompHighlighted) && comp.pins.length > 0) {
+        if (showComp && comp.pins.length > 0) {
           const bounds = getComponentBounds(comp);
           if (bounds) {
             if (bounds.maxX < vBounds.minX || bounds.minX > vBounds.maxX || bounds.maxY < vBounds.minY || bounds.minY > vBounds.maxY) {
@@ -1381,8 +1472,6 @@
       const halfH = pinHeight / 2;
 
       const sh = state.shortHighlight;
-      const cleanFromNode = sh ? cleanNodeName(sh.fromNode) : '';
-      const cleanToNodes = sh ? sh.toNodes.map(cleanNodeName) : [];
 
       for (let i = 0; i < state.allPins.length; i++) {
         const pin = state.allPins[i];
@@ -1394,26 +1483,18 @@
         }
 
         const cleanPinNode = cleanNodeName(pin.nodeName);
-        const isFromShortPin = sh && cleanPinNode && cleanPinNode === cleanFromNode;
-        const isToShortPin = sh && cleanPinNode && cleanToNodes.includes(cleanPinNode);
+        const shortNodeColor = (sh && sh.nodeColorMap) ? sh.nodeColorMap[cleanPinNode] : null;
 
         const isNodeHighlighted = isNodeActive && cleanPinNode === cleanNodeName(state.highlightedNode.name);
         const isCompHighlighted = isCompActive && pin.component === state.selectedComponent.name;
         const isPinSelected = state.selectedPin === pin;
 
-        const isPinHighlighted = isFromShortPin || isToShortPin || isNodeHighlighted || isCompHighlighted || isPinSelected;
+        const isPinHighlighted = !!shortNodeColor || isNodeHighlighted || isCompHighlighted || isPinSelected;
 
         mainCtx.save();
-        if (isFromShortPin) {
+        if (shortNodeColor) {
           mainCtx.globalAlpha = 1.0;
-          mainCtx.fillStyle = '#f59e0b';
-          mainCtx.fillRect(pin.x - (halfW * 1.5), pin.y - (halfH * 1.5), pinWidth * 1.5, pinHeight * 1.5);
-          mainCtx.strokeStyle = '#ffffff';
-          mainCtx.lineWidth = 1.5 / state.transform.scale;
-          mainCtx.strokeRect(pin.x - (halfW * 1.5), pin.y - (halfH * 1.5), pinWidth * 1.5, pinHeight * 1.5);
-        } else if (isToShortPin) {
-          mainCtx.globalAlpha = 1.0;
-          mainCtx.fillStyle = '#ec4899';
+          mainCtx.fillStyle = shortNodeColor;
           mainCtx.fillRect(pin.x - (halfW * 1.5), pin.y - (halfH * 1.5), pinWidth * 1.5, pinHeight * 1.5);
           mainCtx.strokeStyle = '#ffffff';
           mainCtx.lineWidth = 1.5 / state.transform.scale;
@@ -1504,32 +1585,17 @@
     }
 
     function getObjectAtMouse(clientX, clientY) {
-      const rect = mainCanvas.getBoundingClientRect();
-      const clickX = clientX - rect.left;
-      const clickY = clientY - rect.top;
-
-      const scale = state.transform.scale;
-      const tx = state.transform.x;
-      const ty = state.transform.y;
-
-      const boardCenterX = (state.bounds.minX + state.bounds.maxX) / 2;
+      const { worldX, worldY } = screenToWorld(clientX, clientY);
+      const maxDistWorld = 25 / state.transform.scale;
 
       let closestPin = null;
-      let minDist = 25;
+      let minDist = maxDistWorld;
 
       for (let i = 0; i < state.allPins.length; i++) {
         const pin = state.allPins[i];
         if (!isPinVisible(pin)) continue;
 
-        let worldX = pin.x;
-        if (state.currentSide === 'BOTTOM') {
-          worldX = boardCenterX * 2 - pin.x;
-        }
-
-        const screenX = worldX * scale + tx;
-        const screenY = -pin.y * scale + ty;
-        
-        const dist = Math.hypot(screenX - clickX, screenY - clickY);
+        const dist = Math.hypot(pin.x - worldX, pin.y - worldY);
         if (dist < minDist) {
           minDist = dist;
           closestPin = { type: 'pin', pin, worldX: Math.round(pin.x), worldY: Math.round(pin.y) };
@@ -1537,12 +1603,6 @@
       }
 
       if (closestPin) return closestPin;
-
-      let trueWorldX = (clickX - tx) / scale;
-      let trueWorldY = (ty - clickY) / scale;
-      if (state.currentSide === 'BOTTOM') {
-        trueWorldX = boardCenterX * 2 - trueWorldX;
-      }
 
       const compList = Object.values(state.components);
       for (let i = 0; i < compList.length; i++) {
@@ -1555,9 +1615,8 @@
 
         const bounds = getComponentBounds(comp);
         if (bounds) {
-          if (trueWorldX >= bounds.minX && trueWorldX <= bounds.maxX &&
-              trueWorldY >= bounds.minY && trueWorldY <= bounds.maxY) {
-            return { type: 'component', comp, worldX: Math.round(trueWorldX), worldY: Math.round(trueWorldY) };
+          if (worldX >= bounds.minX && worldX <= bounds.maxX && worldY >= bounds.minY && worldY <= bounds.maxY) {
+            return { type: 'component', comp, worldX: Math.round(worldX), worldY: Math.round(worldY) };
           }
         }
       }
@@ -1625,6 +1684,76 @@
       }
     });
 
+    function showModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.style.display = 'block';
+
+      if (!modal.dataset.userMoved) {
+        const w = modal.offsetWidth || 580;
+        const h = modal.offsetHeight || 350;
+        modal.style.left = Math.max(10, (window.innerWidth - w) / 2) + 'px';
+        modal.style.top = Math.max(10, (window.innerHeight - h) / 2) + 'px';
+      }
+    }
+
+    function makeModalDraggable(modalId) {
+      const modal = document.getElementById(modalId);
+      const titleBar = modal.querySelector('.modal-titlebar');
+      let isDragging = false;
+      let startX = 0, startY = 0;
+      let initialLeft = 0, initialTop = 0;
+
+      ['pointerdown', 'mousedown', 'mouseup', 'mousemove', 'click', 'contextmenu', 'wheel'].forEach(evt => {
+        modal.addEventListener(evt, (e) => e.stopPropagation());
+      });
+
+      titleBar.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        modal.dataset.userMoved = 'true';
+
+        const rect = modal.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        initialLeft = rect.left;
+        initialTop = rect.top;
+
+        titleBar.setPointerCapture(e.pointerId);
+      });
+
+      titleBar.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        let newLeft = initialLeft + dx;
+        let newTop = initialTop + dy;
+
+        const maxLeft = window.innerWidth - 60;
+        const maxTop = window.innerHeight - 40;
+        newLeft = Math.max(10, Math.min(newLeft, maxLeft));
+        newTop = Math.max(10, Math.min(newTop, maxTop));
+
+        modal.style.left = newLeft + 'px';
+        modal.style.top = newTop + 'px';
+      });
+
+      const stopDrag = (e) => {
+        if (isDragging) {
+          isDragging = false;
+          try {
+            titleBar.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+      };
+
+      titleBar.addEventListener('pointerup', stopDrag);
+      titleBar.addEventListener('pointercancel', stopDrag);
+    }
+
+    makeModalDraggable('deviceEntryModal');
+    makeModalDraggable('shortFinderModal');
+
     function openDeviceEntryModal(comp, activePin) {
       document.getElementById('modalDesignator').value = comp ? comp.name : 'N/A';
       document.getElementById('modalDeviceType').value = comp ? 'Pin Library' : 'N/A';
@@ -1638,7 +1767,7 @@
 
       renderModalTable(comp ? comp.pins : (activePin ? [activePin] : []), activePin);
 
-      document.getElementById('deviceEntryModal').style.display = 'block';
+      showModal('deviceEntryModal');
       scheduleRender();
     }
 
@@ -1726,7 +1855,7 @@
     });
 
     document.getElementById('btnOpenShortFinder').addEventListener('click', () => {
-      document.getElementById('shortFinderModal').style.display = 'block';
+      showModal('shortFinderModal');
     });
     document.getElementById('btnCloseShortModal').addEventListener('click', () => {
       document.getElementById('shortFinderModal').style.display = 'none';
@@ -1735,80 +1864,153 @@
       document.getElementById('shortFinderModal').style.display = 'none';
     });
 
+    // Group-Based Multi-Color ICT Short Finder Parser & Highlighter
     function parseAndHighlightShort() {
       const logText = document.getElementById('shortLogInput').value.trim();
-      let fromNode = cleanNodeName(document.getElementById('shortFromNodeInput').value);
-      let toNode = cleanNodeName(document.getElementById('shortToNodeInput').value);
-      let extraNodes = [];
-      let commonDevices = [];
+      let fromNodes = [];
+      let toNodes = [];
+      let explicitCommonDevices = [];
 
+      // Extract Manual Inputs
+      let manualFrom = document.getElementById('shortFromNodeInput').value.trim();
+      let manualTo = document.getElementById('shortToNodeInput').value.trim();
+
+      if (manualFrom) {
+        fromNodes = manualFrom.split(/[\s,]+/).map(cleanNodeName).filter(Boolean);
+      }
+      if (manualTo) {
+        toNodes = manualTo.split(/[\s,]+/).map(cleanNodeName).filter(Boolean);
+      }
+
+      // Extract Log Snippet text if pasted
       if (logText) {
-        const fromMatch = logText.match(/From:\s*["']?([^\s\t\n|'"]+)["']?/i);
-        if (fromMatch) fromNode = cleanNodeName(fromMatch[1]);
+        const fromIdx = logText.search(/From:/i);
+        const toIdx = logText.search(/To:/i);
+        const commonIdx = logText.search(/Common Devices:/i);
 
-        const toMatch = logText.match(/To:\s*["']?([^\s\t\n|'"]+)["']?/i);
-        if (toMatch) toNode = cleanNodeName(toMatch[1]);
-
-        const nodeMatches = logText.matchAll(/(?:From:|To:|\s)\s*["']?([$+\-_A-Z0-9]{3,})["']?/gi);
-        for (const m of nodeMatches) {
-          let n = cleanNodeName(m[1]);
-          if (n !== fromNode && n !== toNode && !extraNodes.includes(n) && (state.nodeMap[n] || state.nodeMap['"' + n + '"'])) {
-            extraNodes.push(n);
+        if (fromIdx !== -1 && toIdx !== -1 && toIdx > fromIdx) {
+          const fromSub = logText.substring(fromIdx + 5, toIdx);
+          const matches = fromSub.matchAll(/["']?([$+\-_A-Za-z0-9]+)["']?/g);
+          for (const m of matches) {
+            let n = cleanNodeName(m[1]);
+            if (n && n.toUpperCase() !== 'FROM' && !fromNodes.includes(n)) {
+              fromNodes.push(n);
+            }
           }
         }
 
-        const commonIdx = logText.indexOf('Common Devices:');
+        if (toIdx !== -1) {
+          const endSubIdx = commonIdx !== -1 && commonIdx > toIdx ? commonIdx : logText.length;
+          const toSub = logText.substring(toIdx + 3, endSubIdx);
+          const matches = toSub.matchAll(/["']?([$+\-_A-Za-z0-9]+)["']?/g);
+          for (const m of matches) {
+            let n = cleanNodeName(m[1]);
+            if (n && n.toUpperCase() !== 'TO' && !toNodes.includes(n)) {
+              toNodes.push(n);
+            }
+          }
+        }
+
         if (commonIdx !== -1) {
           const sub = logText.substring(commonIdx + 15);
           const devMatches = sub.matchAll(/\b([A-Z0-9_\-]+)\b/gi);
           for (const dm of devMatches) {
             let dev = dm[1].toUpperCase();
-            if (dev !== 'TOTAL' && dev !== 'OF' && dev !== 'NODES' && dev !== 'MESSAGE' && dev !== 'IS' && dev !== 'NONE' && state.components[dev]) {
-              if (!commonDevices.includes(dev)) commonDevices.push(dev);
+            const ignore = ['TOTAL', 'OF', 'NODES', 'MESSAGE', 'IS', 'NONE'];
+            if (!ignore.includes(dev) && state.components[dev]) {
+              if (!explicitCommonDevices.includes(dev)) explicitCommonDevices.push(dev);
             }
           }
         }
       }
 
-      if (!fromNode && !toNode) {
+      if (fromNodes.length === 0 && toNodes.length === 0) {
         alert("Please enter From/To nodes or paste an ICT Short Log snippet!");
         return;
       }
 
-      let normFromNode = (state.nodeMap[fromNode] || state.nodeMap[cleanNodeName(fromNode)])?.name || cleanNodeName(fromNode);
-      let normToNode = (state.nodeMap[toNode] || state.nodeMap[cleanNodeName(toNode)])?.name || cleanNodeName(toNode);
+      // Normalize Node Names against Loaded Board Netlist
+      const normalizeNode = (n) => {
+        let clean = cleanNodeName(n);
+        return (state.nodeMap[clean] || state.nodeMap[n])?.name || clean;
+      };
 
-      let allToNodes = [normToNode, ...extraNodes.map(cleanNodeName)];
+      fromNodes = [...new Set(fromNodes.map(normalizeNode))].filter(Boolean);
+      toNodes = [...new Set(toNodes.map(normalizeNode))].filter(Boolean);
+      toNodes = toNodes.filter(tn => !fromNodes.includes(tn)); // Prevent duplicate overlap
 
-      if (commonDevices.length === 0) {
-        const fromNodeObj = state.nodeMap[normFromNode] || state.nodeMap[cleanNodeName(normFromNode)];
-        const toNodeObj = state.nodeMap[normToNode] || state.nodeMap[cleanNodeName(normToNode)];
+      let allNodesList = [...fromNodes, ...toNodes];
 
-        const fromPins = fromNodeObj ? fromNodeObj.pins : [];
-        const toPins = toNodeObj ? toNodeObj.pins : [];
+      // Assign Distinct Colors From Provided Palette
+      let nodeColorMap = {};
+      allNodesList.forEach((n, idx) => {
+        const colorObj = SHORT_PALETTE[idx % SHORT_PALETTE.length];
+        nodeColorMap[n] = colorObj.hex;
+      });
 
-        const fromDevs = [...new Set(fromPins.map(p => p.component).filter(Boolean))];
-        const toDevs = [...new Set(toPins.map(p => p.component).filter(Boolean))];
+      // Automated Bridging IC Detection: IC must connect to at least 1 "From Group" Node AND at least 1 "To Group" Node
+      let commonDevices = [...explicitCommonDevices];
+      const fromNodeSet = new Set(fromNodes);
+      const toNodeSet = new Set(toNodes);
 
-        commonDevices = fromDevs.filter(d => toDevs.includes(d));
-      }
+      Object.values(state.components).forEach(comp => {
+        if (commonDevices.includes(comp.name)) return;
+
+        let compNets = new Set();
+        comp.pins.forEach(p => {
+          if (p.nodeName && p.nodeName !== 'UNCONNECTED') {
+            compNets.add(cleanNodeName(p.nodeName));
+          }
+        });
+
+        let hasFrom = false;
+        let hasTo = false;
+
+        for (let net of compNets) {
+          if (fromNodeSet.has(net)) hasFrom = true;
+          if (toNodeSet.has(net)) hasTo = true;
+          if (hasFrom && hasTo) break;
+        }
+
+        if (hasFrom && hasTo) {
+          commonDevices.push(comp.name);
+        }
+      });
 
       state.shortHighlight = {
-        fromNode: normFromNode,
-        toNodes: allToNodes,
+        nodeColorMap: nodeColorMap,
+        fromNodes: fromNodes,
+        toNodes: toNodes,
         commonDevices: commonDevices
       };
+
+      // Render Modal Summary with Group-Based Color Badges
+      let fromPillsHtml = fromNodes.map(n => {
+        const hex = nodeColorMap[n] || '#38bdf8';
+        const pinCount = (state.nodeMap[n] || state.nodeMap[cleanNodeName(n)])?.pins.length || 0;
+        return `<span class="node-color-pill" style="background-color:${hex};">${n} (${pinCount}p)</span>`;
+      }).join(' ');
+
+      let toPillsHtml = toNodes.map(n => {
+        const hex = nodeColorMap[n] || '#ec4899';
+        const pinCount = (state.nodeMap[n] || state.nodeMap[cleanNodeName(n)])?.pins.length || 0;
+        return `<span class="node-color-pill" style="background-color:${hex};">${n} (${pinCount}p)</span>`;
+      }).join(' ');
 
       const summaryBox = document.getElementById('shortSummaryPanel');
       summaryBox.style.display = 'block';
       summaryBox.innerHTML = `
-        <div style="color:var(--accent-yellow); font-weight:600;">⚡ Short Failure Analyzed:</div>
-        <div>• <b>From Node:</b> <span style="color:var(--accent-yellow);">${normFromNode}</span> (${(state.nodeMap[normFromNode] || state.nodeMap[cleanNodeName(normFromNode)])?.pins.length || 0} pins)</div>
-        <div>• <b>To Node(s):</b> <span style="color:var(--accent-pink);">${allToNodes.join(', ')}</span></div>
-        <div>• <b style="color:var(--accent-red);">Common Suspect ICs:</b> ${commonDevices.length > 0 ? `<b style="color:var(--accent-red);">${commonDevices.join(', ')}</b>` : 'None detected'}</div>
+        <div style="color:var(--accent-yellow); font-weight:600; margin-bottom: 6px;">⚡ Short Failure Analyzed (${allNodesList.length} Nodes):</div>
+        <div style="margin-bottom: 4px;">• <b>From Group (${fromNodes.length}):</b> ${fromPillsHtml || '<span style="color:var(--text-muted);">None</span>'}</div>
+        <div style="margin-bottom: 4px;">• <b>To Group (${toNodes.length}):</b> ${toPillsHtml || '<span style="color:var(--text-muted);">None</span>'}</div>
+        <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--panel-border);">
+          • <b style="color:var(--accent-red);">Suspect ICs (Bridging From & To):</b> 
+          ${commonDevices.length > 0 ? `<b style="color:var(--accent-red);">${commonDevices.join(', ')}</b>` : '<span style="color:var(--text-muted);">None detected</span>'}
+        </div>
       `;
 
-      document.getElementById('notesBox').innerHTML = `<b>Notes:</b> ⚡ SHORT DEBUG: From <span style="color:var(--accent-yellow);">${normFromNode}</span> to <span style="color:var(--accent-pink);">${allToNodes.join(', ')}</span> | Suspect ICs: <span style="color:var(--accent-red);">${commonDevices.join(', ') || 'None'}</span>`;
+      // ONLY display Suspect ICs in the left status panel box
+      document.getElementById('notesBox').innerHTML = `<b>Notes:</b> ⚡ SHORT DEBUG<br>• <b>Suspect ICs (Bridging From & To):</b> <span style="color:var(--accent-red); font-weight:bold;">${commonDevices.join(', ') || 'None'}</span>`;
 
       scheduleRender();
     }
@@ -1820,32 +2022,6 @@
         parseAndHighlightShort();
       }
       zoomToHighlights();
-    });
-
-    ['deviceEntryModal', 'shortFinderModal'].forEach(id => {
-      const m = document.getElementById(id);
-      const titleBar = m.querySelector('.modal-titlebar');
-      let isDragging = false;
-      let offset = { x: 0, y: 0 };
-
-      ['mousedown', 'mouseup', 'mousemove', 'click', 'contextmenu', 'wheel'].forEach(evt => {
-        m.addEventListener(evt, (e) => e.stopPropagation());
-      });
-
-      titleBar.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        offset.x = e.clientX - m.offsetLeft;
-        offset.y = e.clientY - m.offsetTop;
-        m.style.transform = 'none';
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        m.style.left = (e.clientX - offset.x) + 'px';
-        m.style.top = (e.clientY - offset.y) + 'px';
-      });
-
-      window.addEventListener('mouseup', () => isDragging = false);
     });
 
     function searchDevice() {
@@ -1902,6 +2078,9 @@
     document.getElementById('btnFullView').addEventListener('click', resetView);
     document.getElementById('btnZoomToHighlights').addEventListener('click', zoomToHighlights);
     document.getElementById('btnClearHighlights').addEventListener('click', clearAllHighlights);
+
+    document.getElementById('btnRotateView').addEventListener('click', rotateBoard);
+    document.getElementById('btnRotateViewGrid').addEventListener('click', rotateBoard);
 
     document.getElementById('viewSideSelect').addEventListener('change', (e) => {
       state.currentSide = e.target.value;
