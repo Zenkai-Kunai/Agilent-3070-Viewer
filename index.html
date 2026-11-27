@@ -6,7 +6,9 @@
   <title>Agilent 3070 Board Graphic Viewer</title>
   <style>
     :root {
+      /* Dark Mode Variables (Default) */
       --bg-dark: #0f172a;
+      --bg-deep: #020617;
       --panel-bg: #1e293b;
       --panel-border: #334155;
       --text-main: #f8fafc;
@@ -19,6 +21,24 @@
       --accent-red: #ef4444;
       --btn-bg: #334155;
       --btn-hover: #475569;
+    }
+
+    :root.light-mode {
+      /* Light Mode Variables */
+      --bg-dark: #e2e8f0;
+      --bg-deep: #ffffff;
+      --panel-bg: #f8fafc;
+      --panel-border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent-blue: #0284c7;
+      --accent-pink: #e11d48;
+      --accent-green: #059669;
+      --accent-yellow: #d97706;
+      --accent-magenta: #db2777;
+      --accent-red: #dc2626;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
     }
 
     * {
@@ -36,6 +56,7 @@
       height: 100vh;
       overflow: hidden;
       font-size: 12px;
+      transition: background-color 0.2s, color 0.2s;
     }
 
     ::-webkit-scrollbar {
@@ -51,7 +72,7 @@
     }
 
     .app-titlebar {
-      background: #020617;
+      background: var(--bg-deep);
       color: var(--text-main);
       padding: 8px 16px;
       font-weight: 600;
@@ -71,6 +92,9 @@
       padding: 3px 10px;
       border-radius: 20px;
       border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
 
     .workspace {
@@ -93,7 +117,7 @@
     .card-box {
       border: 1px solid var(--panel-border);
       padding: 10px;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(15, 23, 42, 0.05);
       border-radius: 8px;
       display: flex;
       flex-direction: column;
@@ -139,6 +163,7 @@
     .modern-btn.primary {
       background: #2563eb;
       border-color: #3b82f6;
+      color: #ffffff;
     }
     .modern-btn.primary:hover {
       background: #1d4ed8;
@@ -147,15 +172,14 @@
     .modern-btn.warning {
       background: #d97706;
       border-color: #f59e0b;
-      color: #000;
+      color: #ffffff;
     }
     .modern-btn.warning:hover {
       background: #b45309;
-      color: #fff;
     }
 
     .status-panel {
-      background: #020617;
+      background: var(--bg-deep);
       border: 1px solid var(--panel-border);
       padding: 8px;
       border-radius: 5px;
@@ -206,7 +230,7 @@
     #overview-container {
       width: 100%;
       height: 130px;
-      background: #020617;
+      background: var(--bg-deep);
       border: 1px solid var(--panel-border);
       border-radius: 6px;
       overflow: hidden;
@@ -247,7 +271,7 @@
     }
 
     select, input[type="text"], textarea {
-      background: #020617;
+      background: var(--bg-deep);
       border: 1px solid var(--panel-border);
       color: var(--text-main);
       padding: 4px 8px;
@@ -262,7 +286,7 @@
     #viewport {
       flex: 1;
       position: relative;
-      background-color: #020617;
+      background-color: var(--bg-deep);
       cursor: crosshair;
       overflow: hidden;
     }
@@ -330,11 +354,12 @@
       max-height: 90vh;
     }
 
-    #deviceEntryModal { width: 580px; }
+    #deviceEntryModal { width: 620px; }
     #shortFinderModal { width: 620px; }
+    #settingsModal { width: 460px; }
 
     .modal-titlebar {
-      background: #020617;
+      background: var(--bg-deep);
       color: var(--text-main);
       padding: 10px 14px;
       font-weight: 600;
@@ -360,8 +385,8 @@
     }
 
     .pin-table-container {
-      height: 180px;
-      background: #020617;
+      height: 220px;
+      background: var(--bg-deep);
       border: 1px solid var(--panel-border);
       border-radius: 6px;
       overflow-y: auto;
@@ -374,13 +399,14 @@
     }
 
     table.pin-grid th {
-      background: #1e293b;
+      background: var(--bg-deep);
       border-bottom: 1px solid var(--panel-border);
       padding: 6px 8px;
       text-align: left;
       position: sticky;
       top: 0;
       color: var(--text-muted);
+      z-index: 2;
     }
 
     table.pin-grid td {
@@ -399,6 +425,7 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 4px;
+      flex-wrap: wrap;
     }
 
     .node-color-pill {
@@ -412,6 +439,102 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.5);
     }
 
+    .setting-group {
+      background: var(--bg-deep);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-group-header {
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setting-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .setting-row input[type="color"] {
+      width: 36px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .shape-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shape-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--panel-border);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .shape-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .gear-btn-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    #btnOpenSettings {
+      width: 100%;
+      padding: 7px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    #btnOpenSettings .gear-icon {
+      font-size: 15px;
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    #btnOpenSettings:hover .gear-icon {
+      transform: rotate(45deg);
+    }
+
     input[type="file"] { display: none; }
   </style>
 </head>
@@ -419,7 +542,10 @@
 
   <div class="app-titlebar" id="appTitleBar">
     <span id="titleText">Agilent Board Graphics Viewer</span>
-    <span class="creator-credit">Developer Credit: AM KS DEBUG</span>
+    <span class="creator-credit">
+      <button id="themeToggleBtn" class="modern-btn" style="padding: 2px 8px; font-size: 10px; background: transparent; border-color: rgba(56, 189, 248, 0.5);">🌓 Theme</button>
+      Developer Credit: AM KS DEBUG
+    </span>
   </div>
 
   <div class="workspace">
@@ -456,9 +582,9 @@
         <button class="modern-btn primary" id="btnFullView" style="grid-column: span 2;">Full View</button>
         <button class="modern-btn" id="btnZoomIn">Zoom In (+)</button>
         <button class="modern-btn" id="btnZoomOut">Zoom Out (-)</button>
-        <button class="modern-btn" id="btnRotateViewGrid" style="grid-column: span 2; background: #0d9488; border-color: #14b8a6;">🔄 Rotate (0°)</button>
-        <button class="modern-btn" id="btnZoomToHighlights" style="grid-column: span 2; background: #0284c7; border-color: #38bdf8;">Zoom To Highlights</button>
-        <button class="modern-btn" id="btnClearHighlights" style="grid-column: span 2; background: #b91c1c; border-color: #ef4444;">Clear Highlights</button>
+        <button class="modern-btn" id="btnRotateViewGrid" style="grid-column: span 2; background: #0d9488; border-color: #14b8a6; color: white;">🔄 Rotate (0°)</button>
+        <button class="modern-btn" id="btnZoomToHighlights" style="grid-column: span 2; background: #0284c7; border-color: #38bdf8; color: white;">Zoom To Highlights</button>
+        <button class="modern-btn" id="btnClearHighlights" style="grid-column: span 2; background: #b91c1c; border-color: #ef4444; color: white;">Clear Highlights</button>
       </div>
 
       <div class="card-box">
@@ -469,12 +595,8 @@
           <div class="features-grid-header">Top</div>
 
           <div>Outlines</div>
-          <div style="text-align: center;"><input type="checkbox" id="chkBottomOutlines"></div>
+          <div style="text-align: center;"></div>
           <div style="text-align: center;"><input type="checkbox" id="chkTopOutlines" checked></div>
-
-          <div>Tooling Holes</div>
-          <div style="text-align: center;"><input type="checkbox" id="chkBottomTooling"></div>
-          <div style="text-align: center;"><input type="checkbox" id="chkTopTooling"></div>
 
           <div>X-Y Locations</div>
           <div style="text-align: center;"><input type="checkbox" id="chkBottomXY" checked></div>
@@ -483,10 +605,6 @@
           <div>Device Outlines</div>
           <div style="text-align: center;"><input type="checkbox" id="chkBottomComp" checked></div>
           <div style="text-align: center;"><input type="checkbox" id="chkTopComp" checked></div>
-
-          <div>Keepout Areas</div>
-          <div style="text-align: center;"><input type="checkbox" id="chkBottomKeepout"></div>
-          <div style="text-align: center;"><input type="checkbox" id="chkTopKeepout"></div>
         </div>
       </div>
 
@@ -510,7 +628,19 @@
             <input type="text" id="searchNodeInput" placeholder='e.g. "$1N1544"' style="flex: 1;">
             <button class="modern-btn" id="btnSearchNode" style="padding: 4px 10px;">Find</button>
           </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <span style="width: 50px; color: var(--text-muted);">Pin:</span>
+            <input type="text" id="searchPinInput" placeholder="e.g. 1 or A1" style="flex: 1;">
+            <button class="modern-btn" id="btnSearchPin" style="padding: 4px 10px;">Find</button>
+          </div>
         </div>
+      </div>
+
+      <div class="gear-btn-bar">
+        <button class="modern-btn" id="btnOpenSettings" title="Viewer Settings">
+          <span class="gear-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
       </div>
 
     </div>
@@ -525,10 +655,10 @@
       <div class="view-toolbar">
         <span>View Side:</span>
         <select id="viewSideSelect">
-          <option value="TOP">Top View</option>
-          <option value="BOTTOM" selected>Bottom View</option>
+          <option value="TOP" selected>Top View</option>
+          <option value="BOTTOM">Bottom View</option>
         </select>
-        <button class="modern-btn" id="btnRotateView" style="padding: 3px 8px; background: #0d9488; border-color: #14b8a6;">🔄 Rotate (0°)</button>
+        <button class="modern-btn" id="btnRotateView" style="padding: 3px 8px; background: #0d9488; border-color: #14b8a6; color: white;">🔄 Rotate (0°)</button>
         <span style="margin-left: auto; color: var(--text-muted);">Nodes: <strong id="statNodes" style="color: var(--text-main);">0</strong> | Components/Pins: <strong id="statPins" style="color: var(--text-main);">0</strong> | Zoom: <strong id="statZoom" style="color: var(--accent-blue);">100%</strong></span>
       </div>
 
@@ -546,34 +676,30 @@
 
         <div id="deviceEntryModal" class="modal-window">
           <div class="modal-titlebar">
-            <span>Device Entry Form</span>
-            <span style="cursor: pointer; padding: 0 4px;" id="closeModalBtn">✕</span>
+            <span id="deviceModalTitle">Device Entry Form</span>
           </div>
           <div class="modal-body">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px;">
-              <button class="modern-btn" id="modalConnectedDevsBtn" style="background: #2563eb; color: white; padding: 4px 10px; font-size: 11px;">
-                🔗 Connected Devices
-              </button>
-              <button class="modern-btn" id="modalCompPinsBtn" style="background: var(--btn-bg); color: var(--text-main); padding: 4px 10px; font-size: 11px; display: none;">
-                📋 Component Pins
-              </button>
-              <span id="modalNetInfoBadge" style="font-size: 11px; font-weight: 600; color: var(--accent-yellow);"></span>
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--panel-border); padding-bottom: 8px; gap: 6px; flex-wrap: wrap;">
+              <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <button class="modern-btn" id="modalConnectedDevsBtn" style="background: #2563eb; color: white; padding: 4px 10px; font-size: 11px;">
+                  🔗 Connected Devices
+                </button>
+                <button class="modern-btn" id="modalCompPinsBtn" style="background: var(--btn-bg); color: var(--text-main); padding: 4px 10px; font-size: 11px; display: none;">
+                  📋 Component Pins
+                </button>
+                <button class="modern-btn" id="modalTickAllBtn" style="background: #059669; border-color: #10b981; color: white; padding: 4px 10px; font-size: 11px;">
+                  ☑️ Tick All
+                </button>
+                <button class="modern-btn" id="modalUntickAllBtn" style="background: #475569; border-color: #64748b; color: white; padding: 4px 10px; font-size: 11px;">
+                  ⬜ Untick All
+                </button>
+              </div>
+              <span id="modalNetInfoBadge" style="font-size: 11px; font-weight: 600; color: var(--accent-yellow); text-align: right;"></span>
             </div>
 
-            <div class="form-row">
-              <label style="width: 90px; color: var(--text-muted);">Device Type:</label>
-              <input type="text" id="modalDeviceType" value="Pin Library" readonly style="flex: 0.5;">
-            </div>
-            <div class="form-row">
-              <label style="width: 90px; color: var(--text-muted);">Designator:</label>
-              <input type="text" id="modalDesignator" value="U1">
-              <button class="modern-btn">Find</button>
-            </div>
-            <div class="form-row">
-              <label style="width: 90px; color: var(--text-muted);">Part Number:</label>
-              <input type="text" id="modalPartNumber" value="IC Chip">
-              <span style="font-weight: 600;">Placed:</span> <button class="modern-btn" style="padding: 2px 8px;">Yes</button>
-              <span style="font-weight: 600; margin-left: 6px;">Side:</span> <button class="modern-btn" id="modalSideBtn" style="padding: 2px 8px;">Bottom</button>
+            <div class="form-row" style="display: flex; gap: 10px; margin-bottom: 4px; align-items: center;">
+              <label style="width: 80px; font-weight: 600; color: var(--text-muted);">Search Pin:</label>
+              <input type="text" id="modalSearchPin" placeholder="Type pin name to filter..." style="flex: 1;">
             </div>
 
             <div class="pin-table-container">
@@ -582,8 +708,8 @@
                   <tr id="modalTableHeader">
                     <th>Pin</th>
                     <th>Node Name</th>
-                    <th>Probe Access</th>
                     <th>Fixture Access</th>
+                    <th style="text-align:center;">Tick</th>
                   </tr>
                 </thead>
                 <tbody id="modalPinTableBody">
@@ -592,8 +718,8 @@
             </div>
 
             <div class="modal-buttons">
+              <button class="modern-btn warning" id="modalParallelShortBtn">⚡ Parallel Checked Node/Pin</button>
               <button class="modern-btn" id="modalConnectedPinBtn" style="background: var(--accent-yellow); color: black;">Highlight Connected Pins</button>
-              <button class="modern-btn">Replace</button>
               <button class="modern-btn" id="modalCloseBtn">Close</button>
             </div>
           </div>
@@ -602,7 +728,6 @@
         <div id="shortFinderModal" class="modal-window">
           <div class="modal-titlebar">
             <span>⚡ ICT Short Finder Tool</span>
-            <span style="cursor: pointer; padding: 0 4px;" id="closeShortModalBtn">✕</span>
           </div>
           <div class="modal-body">
             <div style="font-size: 11px; color: var(--text-muted);">
@@ -616,7 +741,7 @@
 
             <div style="text-align: center; font-size: 10px; color: var(--text-muted); font-weight: 600;">— OR ENTER NODES MANUALLY —</div>
 
-            <div class="form-row">
+            <div class="form-row" style="display: flex; gap: 8px; align-items: center;">
               <label style="width: 80px; color: var(--accent-yellow); font-weight: 600;">From Node:</label>
               <input type="text" id="shortFromNodeInput" placeholder='e.g. "$3N7656" or $3N7656'>
               
@@ -624,7 +749,7 @@
               <input type="text" id="shortToNodeInput" placeholder='e.g. "$3N21442" or $3N21442'>
             </div>
 
-            <div id="shortSummaryPanel" style="background: #020617; border: 1px solid var(--panel-border); border-radius: 6px; padding: 8px; font-size: 11px; line-height: 1.5; display: none; max-height: 200px; overflow-y: auto;">
+            <div id="shortSummaryPanel" style="background: var(--bg-deep); border: 1px solid var(--panel-border); border-radius: 6px; padding: 8px; font-size: 11px; line-height: 1.5; display: none; max-height: 200px; overflow-y: auto;">
             </div>
 
             <div class="modal-buttons">
@@ -635,12 +760,99 @@
           </div>
         </div>
 
+        <div id="settingsModal" class="modal-window">
+          <div class="modal-titlebar">
+            <span>⚙️ Viewer Settings</span>
+          </div>
+          <div class="modal-body">
+            
+            <div class="setting-group">
+              <div class="setting-group-header">Device / Board Outline</div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Thickness:</span>
+                <input type="range" id="setBoardOutlineThick" min="0.5" max="8" step="0.5" value="2">
+                <span id="valBoardOutlineThick" style="width: 36px; text-align: right; font-weight: 600;">2.0</span>
+              </div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Color:</span>
+                <input type="color" id="setBoardOutlineColor" value="#10b981">
+                <span id="hexBoardOutlineColor" style="margin-left: auto; font-family: monospace; color: var(--text-muted);">#10b981</span>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-group-header">Top Component Outline</div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Thickness:</span>
+                <input type="range" id="setTopCompThick" min="0.5" max="8" step="0.5" value="1.5">
+                <span id="valTopCompThick" style="width: 36px; text-align: right; font-weight: 600;">1.5</span>
+              </div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Color:</span>
+                <input type="color" id="setTopCompColor" value="#38bdf8">
+                <span id="hexTopCompColor" style="margin-left: auto; font-family: monospace; color: var(--text-muted);">#38bdf8</span>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-group-header">Bottom Component Outline</div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Thickness:</span>
+                <input type="range" id="setBottomCompThick" min="0.5" max="8" step="0.5" value="1.5">
+                <span id="valBottomCompThick" style="width: 36px; text-align: right; font-weight: 600;">1.5</span>
+              </div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Line Color:</span>
+                <input type="color" id="setBottomCompColor" value="#f43f5e">
+                <span id="hexBottomCompColor" style="margin-left: auto; font-family: monospace; color: var(--text-muted);">#f43f5e</span>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-group-header">Pin Colors & Labels</div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Top Pin Color:</span>
+                <input type="color" id="setTopPinColor" value="#38bdf8">
+                <span id="hexTopPinColor" style="margin-left: auto; font-family: monospace; color: var(--text-muted);">#38bdf8</span>
+              </div>
+              <div class="setting-row">
+                <span style="width: 95px; color: var(--text-muted);">Bottom Pin Color:</span>
+                <input type="color" id="setBottomPinColor" value="#f43f5e">
+                <span id="hexBottomPinColor" style="margin-left: auto; font-family: monospace; color: var(--text-muted);">#f43f5e</span>
+              </div>
+              <div class="setting-row">
+                <span style="color: var(--text-muted);">Show Pin Numbers on Pins:</span>
+                <input type="checkbox" id="setShowPinNumbers" checked style="cursor: pointer;">
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-group-header">Pin Shape</div>
+              <div class="shape-toggle-group">
+                <button type="button" class="shape-btn active" id="btnPinShapeSquare">⬛ Square</button>
+                <button type="button" class="shape-btn" id="btnPinShapeCircle">⚫ Circle</button>
+              </div>
+            </div>
+
+            <div class="modal-buttons">
+              <button class="modern-btn" id="btnResetSettings" style="margin-right: auto;">↺ Reset Defaults</button>
+              <button class="modern-btn primary" id="btnCloseSettingsModal">Close</button>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
   </div>
 
   <script>
+    // Theme Toggle Functionality
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('light-mode');
+      scheduleRender();
+    });
+
     // Full User Color Palette List
     const SHORT_PALETTE = [
       { name: "Cyan", hex: "#00FFFF" },
@@ -669,6 +881,35 @@
       { name: "YellowGreen", hex: "#9ACD32" }
     ];
 
+    const DEFAULT_SETTINGS = {
+      boardOutlineThickness: 2.0,
+      boardOutlineColor: '#10b981',
+      topCompThickness: 1.5,
+      topCompColor: '#38bdf8',
+      bottomCompThickness: 1.5,
+      bottomCompColor: '#f43f5e',
+      topPinColor: '#38bdf8',
+      bottomPinColor: '#f43f5e',
+      showPinNumbers: true,
+      pinShape: 'square'
+    };
+
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem('agilent_viewer_settings_v1');
+        if (raw) {
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    function saveUserSettings(settingsObj) {
+      try {
+        localStorage.setItem('agilent_viewer_settings_v1', JSON.stringify(settingsObj));
+      } catch (e) {}
+    }
+
     function cleanNodeName(str) {
       if (!str) return '';
       return str.trim().replace(/^["']|["']$/g, '').replace(/["']/g, '').trim();
@@ -682,7 +923,7 @@
       components: {},
       allPins: [],
       boardOutline: [],
-      currentSide: 'BOTTOM',
+      currentSide: 'TOP',
       rotation: 0,
       visibility: {
         topPins: true,
@@ -699,7 +940,10 @@
       selectedComponent: null,
       highlightedNode: null,
       modalViewMode: 'component',
-      shortHighlight: null // { nodeColorMap, fromNodes, toNodes, commonDevices }
+      currentModalPins: [],
+      checkedPins: new Set(),
+      shortHighlight: null,
+      settings: loadSavedSettings()
     };
 
     let dragStartPos = { x: 0, y: 0 };
@@ -714,6 +958,33 @@
     const mainCtx = mainCanvas.getContext('2d');
     const overviewCanvas = document.getElementById('overviewCanvas');
     const overviewCtx = overviewCanvas.getContext('2d');
+
+    function syncSettingsUI() {
+      const s = state.settings;
+      document.getElementById('setBoardOutlineThick').value = s.boardOutlineThickness;
+      document.getElementById('valBoardOutlineThick').innerText = Number(s.boardOutlineThickness).toFixed(1);
+      document.getElementById('setBoardOutlineColor').value = s.boardOutlineColor;
+      document.getElementById('hexBoardOutlineColor').innerText = s.boardOutlineColor.toLowerCase();
+
+      document.getElementById('setTopCompThick').value = s.topCompThickness;
+      document.getElementById('valTopCompThick').innerText = Number(s.topCompThickness).toFixed(1);
+      document.getElementById('setTopCompColor').value = s.topCompColor;
+      document.getElementById('hexTopCompColor').innerText = s.topCompColor.toLowerCase();
+
+      document.getElementById('setBottomCompThick').value = s.bottomCompThickness;
+      document.getElementById('valBottomCompThick').innerText = Number(s.bottomCompThickness).toFixed(1);
+      document.getElementById('setBottomCompColor').value = s.bottomCompColor;
+      document.getElementById('hexBottomCompColor').innerText = s.bottomCompColor.toLowerCase();
+
+      document.getElementById('setTopPinColor').value = s.topPinColor;
+      document.getElementById('hexTopPinColor').innerText = s.topPinColor.toLowerCase();
+      document.getElementById('setBottomPinColor').value = s.bottomPinColor;
+      document.getElementById('hexBottomPinColor').innerText = s.bottomPinColor.toLowerCase();
+      document.getElementById('setShowPinNumbers').checked = !!s.showPinNumbers;
+
+      document.getElementById('btnPinShapeSquare').classList.toggle('active', s.pinShape === 'square');
+      document.getElementById('btnPinShapeCircle').classList.toggle('active', s.pinShape === 'circle');
+    }
 
     function updateProgress(title, percent) {
       document.getElementById('loadingOverlay').style.display = 'flex';
@@ -1182,12 +1453,18 @@
         highlightPins.push(state.selectedPin);
       }
 
-      if (state.shortHighlight && state.shortHighlight.nodeColorMap) {
+      if (state.shortHighlight) {
         const sh = state.shortHighlight;
-        Object.keys(sh.nodeColorMap).forEach(nodeName => {
-          const nObj = state.nodeMap[nodeName] || state.nodeMap[cleanNodeName(nodeName)];
-          if (nObj && nObj.pins) highlightPins.push(...nObj.pins);
-        });
+        if (sh.nodeColorMap) {
+          Object.keys(sh.nodeColorMap).forEach(nodeName => {
+            const nObj = state.nodeMap[nodeName] || state.nodeMap[cleanNodeName(nodeName)];
+            if (nObj && nObj.pins) highlightPins.push(...nObj.pins);
+          });
+        }
+
+        if (sh.checkedPins && sh.checkedPins.length > 0) {
+          highlightPins.push(...sh.checkedPins);
+        }
 
         if (sh.commonDevices) {
           sh.commonDevices.forEach(cd => {
@@ -1239,6 +1516,66 @@
       scheduleRender();
     }
 
+    // Resets all session/board state when selecting a new Board Model Folder, preserving state.settings
+    function resetBoardSessionState() {
+      state.fileText = '';
+      state.netlistMap = {};
+      state.nodes = [];
+      state.nodeMap = {};
+      state.components = {};
+      state.allPins = [];
+      state.boardOutline = [];
+
+      state.selectedPin = null;
+      state.selectedComponent = null;
+      state.highlightedNode = null;
+      state.shortHighlight = null;
+
+      state.checkedPins.clear();
+      state.currentModalPins = [];
+      state.modalViewMode = 'component';
+
+      state.rotation = 0;
+      document.getElementById('btnRotateView').innerText = '🔄 Rotate (0°)';
+      document.getElementById('btnRotateViewGrid').innerText = '🔄 Rotate (0°)';
+
+      state.currentSide = 'TOP';
+      document.getElementById('viewSideSelect').value = 'TOP';
+
+      state.visibility = {
+        topPins: true,
+        bottomPins: true,
+        topComp: true,
+        bottomComp: true,
+        boardOutline: true
+      };
+      document.getElementById('chkTopOutlines').checked = true;
+      document.getElementById('chkBottomXY').checked = true;
+      document.getElementById('chkTopXY').checked = true;
+      document.getElementById('chkBottomComp').checked = true;
+      document.getElementById('chkTopComp').checked = true;
+
+      document.getElementById('searchDeviceInput').value = '';
+      document.getElementById('searchNodeInput').value = '';
+      document.getElementById('searchPinInput').value = '';
+      document.getElementById('modalSearchPin').value = '';
+
+      document.getElementById('shortLogInput').value = '';
+      document.getElementById('shortFromNodeInput').value = '';
+      document.getElementById('shortToNodeInput').value = '';
+      const shortSummary = document.getElementById('shortSummaryPanel');
+      shortSummary.style.display = 'none';
+      shortSummary.innerHTML = '';
+
+      document.getElementById('deviceEntryModal').style.display = 'none';
+      document.getElementById('shortFinderModal').style.display = 'none';
+
+      document.getElementById('cursorCoords').innerText = 'Cursor: 0, 0 Tenth Mils';
+      document.getElementById('statNodes').innerText = '0';
+      document.getElementById('statPins').innerText = '0';
+      overviewCacheValid = false;
+    }
+
     function rotateBoard() {
       state.rotation = (state.rotation + 90) % 360;
       const label = `🔄 Rotate (${state.rotation}°)`;
@@ -1250,6 +1587,9 @@
     document.getElementById('folderInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
       if (!files.length) return;
+
+      // Reset everything except user-configured settings
+      resetBoardSessionState();
 
       const folderName = files[0].webkitRelativePath ? files[0].webkitRelativePath.split('/')[0] : 'Selected Model';
       const notesBox = document.getElementById('notesBox');
@@ -1266,6 +1606,7 @@
       if (!xyFile) {
         notesBox.innerHTML = `<span style="color:#ef4444; font-weight:600;">Notes: ❌ Error: 'board_xy' layout file not found in "${folderName}".</span>`;
         document.getElementById('folderStatus').innerHTML = `<span style="color:#ef4444; font-weight:600;">❌ Error: 'board_xy' layout file not found in "${folderName}".</span>`;
+        scheduleRender();
         return;
       }
 
@@ -1374,9 +1715,60 @@
       return { minX, maxX, minY, maxY };
     }
 
+    function drawPinShape(ctx, x, y, width, height, shape, mode) {
+      if (shape === 'circle') {
+        const radius = width / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        if (mode === 'stroke') ctx.stroke();
+        else ctx.fill();
+      } else {
+        const halfW = width / 2;
+        const halfH = height / 2;
+        if (mode === 'stroke') ctx.strokeRect(x - halfW, y - halfH, width, height);
+        else ctx.fillRect(x - halfW, y - halfH, width, height);
+      }
+    }
+
+    function drawPinNumberLabel(ctx, pin, boxSize) {
+      if (!pin.pinNum) return;
+      // Show pin numbers when zoomed in enough for readable text
+      const screenPinPx = boxSize * state.transform.scale;
+      if (screenPinPx < 10) return;
+
+      const label = String(pin.pinNum);
+      const maxChars = Math.max(label.length, 1);
+      const fontSize = Math.min(boxSize * 0.68, (boxSize * 0.92) / (maxChars * 0.62));
+      if (fontSize <= 0) return;
+
+      ctx.save();
+      ctx.translate(pin.x, pin.y);
+      ctx.scale(1, -1);
+      if (state.currentSide === 'BOTTOM') {
+        ctx.scale(-1, 1);
+      }
+      if (state.rotation) {
+        ctx.rotate(-(state.rotation * Math.PI) / 180);
+      }
+
+      ctx.font = `700 ${Math.round(fontSize)}px 'Segoe UI', Roboto, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.lineWidth = Math.max(fontSize * 0.22, 1.5);
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.88)';
+      ctx.strokeText(label, 0, 0);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, 0, 0);
+      ctx.restore();
+    }
+
     function render() {
       mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
       document.getElementById('statZoom').innerText = Math.round(state.transform.scale * 10000) / 100 + '%';
+
+      const settings = state.settings;
 
       mainCtx.save();
       mainCtx.translate(state.transform.x, state.transform.y);
@@ -1404,8 +1796,8 @@
       if (state.visibility.boardOutline) {
         mainCtx.save();
         mainCtx.globalAlpha = isHighlightActive ? 0.50 : 1.0;
-        mainCtx.strokeStyle = '#10b981';
-        mainCtx.lineWidth = 2 / state.transform.scale;
+        mainCtx.strokeStyle = settings.boardOutlineColor;
+        mainCtx.lineWidth = settings.boardOutlineThickness / state.transform.scale;
         if (state.boardOutline && state.boardOutline.length > 0) {
           state.boardOutline.forEach(path => {
             if (path.length > 0) {
@@ -1431,7 +1823,6 @@
         const showComp = (isTop && state.visibility.topComp) || (isBottom && state.visibility.bottomComp);
         const isSelectedComp = isCompActive && comp.name === state.selectedComponent.name;
         const isShortSuspectComp = isShortActive && state.shortHighlight.commonDevices && state.shortHighlight.commonDevices.includes(comp.name);
-        const isCompHighlighted = isSelectedComp || isShortSuspectComp;
 
         if (showComp && comp.pins.length > 0) {
           const bounds = getComponentBounds(comp);
@@ -1457,8 +1848,8 @@
               mainCtx.strokeRect(bounds.x, bounds.y, bounds.w, bounds.h);
             } else {
               mainCtx.globalAlpha = isHighlightActive ? 0.50 : 1.0;
-              mainCtx.lineWidth = 1.5 / state.transform.scale;
-              mainCtx.strokeStyle = isTop ? 'rgba(56, 189, 248, 0.7)' : 'rgba(244, 63, 94, 0.7)';
+              mainCtx.lineWidth = (isTop ? settings.topCompThickness : settings.bottomCompThickness) / state.transform.scale;
+              mainCtx.strokeStyle = isTop ? settings.topCompColor : settings.bottomCompColor;
               mainCtx.strokeRect(bounds.x, bounds.y, bounds.w, bounds.h);
             }
             mainCtx.restore();
@@ -1468,8 +1859,7 @@
 
       const pinWidth = 120;
       const pinHeight = 120;
-      const halfW = pinWidth / 2;
-      const halfH = pinHeight / 2;
+      const pinShape = settings.pinShape;
 
       const sh = state.shortHighlight;
 
@@ -1483,7 +1873,11 @@
         }
 
         const cleanPinNode = cleanNodeName(pin.nodeName);
-        const shortNodeColor = (sh && sh.nodeColorMap) ? sh.nodeColorMap[cleanPinNode] : null;
+        let shortNodeColor = (sh && sh.nodeColorMap) ? sh.nodeColorMap[cleanPinNode] : null;
+        if (!shortNodeColor && sh && sh.checkedPins && sh.checkedPins.includes(pin)) {
+          const idx = sh.checkedPins.indexOf(pin);
+          shortNodeColor = SHORT_PALETTE[idx % SHORT_PALETTE.length].hex;
+        }
 
         const isNodeHighlighted = isNodeActive && cleanPinNode === cleanNodeName(state.highlightedNode.name);
         const isCompHighlighted = isCompActive && pin.component === state.selectedComponent.name;
@@ -1492,32 +1886,39 @@
         const isPinHighlighted = !!shortNodeColor || isNodeHighlighted || isCompHighlighted || isPinSelected;
 
         mainCtx.save();
+        let activeBoxSize = pinWidth;
         if (shortNodeColor) {
+          activeBoxSize = pinWidth * 1.5;
           mainCtx.globalAlpha = 1.0;
           mainCtx.fillStyle = shortNodeColor;
-          mainCtx.fillRect(pin.x - (halfW * 1.5), pin.y - (halfH * 1.5), pinWidth * 1.5, pinHeight * 1.5);
+          drawPinShape(mainCtx, pin.x, pin.y, activeBoxSize, activeBoxSize, pinShape, 'fill');
           mainCtx.strokeStyle = '#ffffff';
           mainCtx.lineWidth = 1.5 / state.transform.scale;
-          mainCtx.strokeRect(pin.x - (halfW * 1.5), pin.y - (halfH * 1.5), pinWidth * 1.5, pinHeight * 1.5);
+          drawPinShape(mainCtx, pin.x, pin.y, activeBoxSize, activeBoxSize, pinShape, 'stroke');
         } else if (isPinHighlighted) {
           mainCtx.globalAlpha = 1.0;
           if (isNodeHighlighted) mainCtx.fillStyle = '#f59e0b';
           else if (isCompHighlighted) mainCtx.fillStyle = '#10b981';
-          else if (pin.side === 'TOP') mainCtx.fillStyle = '#38bdf8';
-          else mainCtx.fillStyle = '#f43f5e';
-          mainCtx.fillRect(pin.x - halfW, pin.y - halfH, pinWidth, pinHeight);
+          else if (pin.side === 'TOP') mainCtx.fillStyle = settings.topPinColor;
+          else mainCtx.fillStyle = settings.bottomPinColor;
+          drawPinShape(mainCtx, pin.x, pin.y, pinWidth, pinHeight, pinShape, 'fill');
         } else {
           mainCtx.globalAlpha = isHighlightActive ? 0.50 : 1.0;
-          if (pin.side === 'TOP') mainCtx.fillStyle = '#38bdf8';
-          else mainCtx.fillStyle = '#f43f5e';
-          mainCtx.fillRect(pin.x - halfW, pin.y - halfH, pinWidth, pinHeight);
+          if (pin.side === 'TOP') mainCtx.fillStyle = settings.topPinColor;
+          else mainCtx.fillStyle = settings.bottomPinColor;
+          drawPinShape(mainCtx, pin.x, pin.y, pinWidth, pinHeight, pinShape, 'fill');
+        }
+
+        if (settings.showPinNumbers) {
+          mainCtx.globalAlpha = 1.0;
+          drawPinNumberLabel(mainCtx, pin, activeBoxSize);
         }
 
         if (state.selectedPin === pin) {
           mainCtx.globalAlpha = 1.0;
           mainCtx.strokeStyle = '#ffffff';
           mainCtx.lineWidth = 3 / state.transform.scale;
-          mainCtx.strokeRect(pin.x - 150, pin.y - 150, 300, 300);
+          drawPinShape(mainCtx, pin.x, pin.y, 300, 300, pinShape, 'stroke');
         }
         mainCtx.restore();
       }
@@ -1559,7 +1960,7 @@
           });
         }
 
-        overviewCacheCtx.fillStyle = '#38bdf8';
+        overviewCacheCtx.fillStyle = state.settings.topPinColor;
         for (let i = 0; i < state.allPins.length; i++) {
           const pin = state.allPins[i];
           const mx = offsetX + (pin.x - b.minX) * scale;
@@ -1646,6 +2047,13 @@
     viewport.addEventListener('click', (e) => {
       const dist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
       if (dist < 5) {
+        // Clear ticked checkboxes ONLY on left-click when Device Entry Form is closed
+        const isDeviceModalOpen = document.getElementById('deviceEntryModal').style.display === 'block';
+        if (!isDeviceModalOpen) {
+          state.checkedPins.clear();
+          document.querySelectorAll('#modalPinTableBody input[type="checkbox"]').forEach(cb => cb.checked = false);
+        }
+
         const hit = getObjectAtMouse(e.clientX, e.clientY);
         if (hit) {
           if (hit.type === 'pin') {
@@ -1689,7 +2097,7 @@
       modal.style.display = 'block';
 
       if (!modal.dataset.userMoved) {
-        const w = modal.offsetWidth || 580;
+        const w = modal.offsetWidth || 620;
         const h = modal.offsetHeight || 350;
         modal.style.left = Math.max(10, (window.innerWidth - w) / 2) + 'px';
         modal.style.top = Math.max(10, (window.innerHeight - h) / 2) + 'px';
@@ -1753,17 +2161,124 @@
 
     makeModalDraggable('deviceEntryModal');
     makeModalDraggable('shortFinderModal');
+    makeModalDraggable('settingsModal');
+
+    // Settings Modal Controls
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      syncSettingsUI();
+      showModal('settingsModal');
+    });
+
+    document.getElementById('btnCloseSettingsModal').addEventListener('click', () => {
+      document.getElementById('settingsModal').style.display = 'none';
+    });
+
+    document.getElementById('setBoardOutlineThick').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      state.settings.boardOutlineThickness = val;
+      document.getElementById('valBoardOutlineThick').innerText = val.toFixed(1);
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setBoardOutlineColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.settings.boardOutlineColor = val;
+      document.getElementById('hexBoardOutlineColor').innerText = val.toLowerCase();
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setTopCompThick').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      state.settings.topCompThickness = val;
+      document.getElementById('valTopCompThick').innerText = val.toFixed(1);
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setTopCompColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.settings.topCompColor = val;
+      document.getElementById('hexTopCompColor').innerText = val.toLowerCase();
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setBottomCompThick').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      state.settings.bottomCompThickness = val;
+      document.getElementById('valBottomCompThick').innerText = val.toFixed(1);
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setBottomCompColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.settings.bottomCompColor = val;
+      document.getElementById('hexBottomCompColor').innerText = val.toLowerCase();
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('setTopPinColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.settings.topPinColor = val;
+      document.getElementById('hexTopPinColor').innerText = val.toLowerCase();
+      saveUserSettings(state.settings);
+      overviewCacheValid = false;
+      scheduleRender();
+    });
+
+    document.getElementById('setBottomPinColor').addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.settings.bottomPinColor = val;
+      document.getElementById('hexBottomPinColor').innerText = val.toLowerCase();
+      saveUserSettings(state.settings);
+      overviewCacheValid = false;
+      scheduleRender();
+    });
+
+    document.getElementById('setShowPinNumbers').addEventListener('change', (e) => {
+      state.settings.showPinNumbers = e.target.checked;
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('btnPinShapeSquare').addEventListener('click', () => {
+      state.settings.pinShape = 'square';
+      syncSettingsUI();
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('btnPinShapeCircle').addEventListener('click', () => {
+      state.settings.pinShape = 'circle';
+      syncSettingsUI();
+      saveUserSettings(state.settings);
+      scheduleRender();
+    });
+
+    document.getElementById('btnResetSettings').addEventListener('click', () => {
+      state.settings = { ...DEFAULT_SETTINGS };
+      syncSettingsUI();
+      saveUserSettings(state.settings);
+      overviewCacheValid = false;
+      scheduleRender();
+    });
+
+    function updateCheckedBadge() {
+      const count = state.checkedPins.size;
+      document.getElementById('modalNetInfoBadge').innerText = count > 0 ? `Ticked: ${count} pin(s)` : '';
+    }
 
     function openDeviceEntryModal(comp, activePin) {
-      document.getElementById('modalDesignator').value = comp ? comp.name : 'N/A';
-      document.getElementById('modalDeviceType').value = comp ? 'Pin Library' : 'N/A';
-      document.getElementById('modalPartNumber').value = comp ? comp.name.toLowerCase() : 'N/A';
-      document.getElementById('modalSideBtn').innerText = comp ? comp.side : 'BOTTOM';
-
+      document.getElementById('modalSearchPin').value = '';
+      document.getElementById('deviceModalTitle').innerText = comp ? `Device Entry Form — ${comp.name}` : 'Device Entry Form';
       state.modalViewMode = 'component';
       document.getElementById('modalCompPinsBtn').style.display = 'none';
       document.getElementById('modalConnectedDevsBtn').style.display = 'inline-flex';
-      document.getElementById('modalNetInfoBadge').innerText = '';
+      updateCheckedBadge();
 
       renderModalTable(comp ? comp.pins : (activePin ? [activePin] : []), activePin);
 
@@ -1771,17 +2286,78 @@
       scheduleRender();
     }
 
-    function renderModalTable(pinsList, highlightPin) {
+    // Tick All & Untick All Buttons
+    document.getElementById('modalTickAllBtn').addEventListener('click', () => {
+      state.currentModalPins.forEach(p => state.checkedPins.add(p));
+      document.querySelectorAll('#modalPinTableBody input.pin-tick-cb').forEach(cb => {
+        cb.checked = true;
+      });
+      updateCheckedBadge();
+    });
+
+    document.getElementById('modalUntickAllBtn').addEventListener('click', () => {
+      state.checkedPins.clear();
+      document.querySelectorAll('#modalPinTableBody input.pin-tick-cb').forEach(cb => {
+        cb.checked = false;
+      });
+      updateCheckedBadge();
+    });
+
+    // Handles Real-time Search Filtering within the Modal
+    document.getElementById('modalSearchPin').addEventListener('input', (e) => {
+      const comp = state.selectedComponent;
+      let pinsList = [];
+      if (state.modalViewMode === 'component') {
+        pinsList = comp ? comp.pins : (state.selectedPin ? [state.selectedPin] : []);
+      } else {
+        const pin = state.selectedPin;
+        if (pin && pin.nodeName && pin.nodeName !== 'UNCONNECTED') {
+          const cleanNet = cleanNodeName(pin.nodeName);
+          const foundNode = state.nodeMap[cleanNet] || state.nodeMap[pin.nodeName] || state.nodes.find(n => cleanNodeName(n.name) === cleanNet);
+          pinsList = foundNode ? foundNode.pins : state.allPins.filter(p => cleanNodeName(p.nodeName) === cleanNet);
+        }
+      }
+      renderModalTable(pinsList, state.selectedPin, e.target.value);
+    });
+
+    function renderModalTable(pinsList, highlightPin, filterText = '') {
       const tbody = document.getElementById('modalPinTableBody');
       tbody.innerHTML = '';
 
-      pinsList.forEach(p => {
+      // Natural alphanumerical sorting
+      let sorted = [...pinsList].sort((a,b) => (a.pinNum||'').localeCompare(b.pinNum||'', undefined, {numeric: true, sensitivity: 'base'}));
+
+      if (filterText) {
+        sorted = sorted.filter(p =>
+          (p.pinNum||'').toLowerCase().includes(filterText.toLowerCase()) ||
+          (p.ref||'').toLowerCase().includes(filterText.toLowerCase()) ||
+          (p.nodeName||'').toLowerCase().includes(filterText.toLowerCase())
+        );
+      }
+
+      state.currentModalPins = sorted;
+
+      sorted.forEach(p => {
         const row = document.createElement('tr');
         if (p === highlightPin) row.classList.add('selected-row');
 
         const firstCol = state.modalViewMode === 'connected_devices' ? (p.ref || `${p.component}.${p.pinNum}`) : (p.pinNum || p.ref || '1');
+        const isChecked = state.checkedPins.has(p) ? 'checked' : '';
 
-        row.innerHTML = `<td>${firstCol}</td><td>${p.nodeName || 'UNCONNECTED'}</td><td>${p.access || 'No Probe'}</td><td>${p.side}</td>`;
+        row.innerHTML = `<td>${firstCol}</td><td>${p.nodeName || 'UNCONNECTED'}</td><td>${p.side}</td><td style="text-align:center;"><input type="checkbox" class="pin-tick-cb" ${isChecked}></td>`;
+
+        const checkbox = row.querySelector('.pin-tick-cb');
+        checkbox.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+        checkbox.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            state.checkedPins.add(p);
+          } else {
+            state.checkedPins.delete(p);
+          }
+          updateCheckedBadge();
+        });
 
         row.addEventListener('click', () => {
           Array.from(tbody.children).forEach(r => r.classList.remove('selected-row'));
@@ -1794,6 +2370,85 @@
         tbody.appendChild(row);
       });
     }
+
+    // Parallel Checked Node/Pin Handler for Short Finder
+    function parallelCheckedNodes() {
+      const checkedList = Array.from(state.checkedPins);
+      if (checkedList.length === 0) {
+        alert("Please tick at least one pin checkbox first!");
+        return;
+      }
+
+      const uniqueNodes = [];
+      checkedList.forEach(p => {
+        const cleanNet = cleanNodeName(p.nodeName);
+        if (cleanNet && cleanNet !== 'UNCONNECTED' && !uniqueNodes.includes(cleanNet)) {
+          uniqueNodes.push(cleanNet);
+        }
+      });
+
+      const nodeColorMap = {};
+      uniqueNodes.forEach((n, idx) => {
+        const colorObj = SHORT_PALETTE[idx % SHORT_PALETTE.length];
+        nodeColorMap[n] = colorObj.hex;
+      });
+
+      // Detect bridging/common components across the checked nodes
+      const checkedNodeSet = new Set(uniqueNodes);
+      const commonDevices = [];
+      if (uniqueNodes.length >= 2) {
+        Object.values(state.components).forEach(comp => {
+          let matchedNets = new Set();
+          comp.pins.forEach(p => {
+            const cNet = cleanNodeName(p.nodeName);
+            if (checkedNodeSet.has(cNet)) matchedNets.add(cNet);
+          });
+          if (matchedNets.size >= 2) {
+            commonDevices.push(comp.name);
+          }
+        });
+      }
+
+      state.highlightedNode = null;
+      state.shortHighlight = {
+        nodeColorMap: nodeColorMap,
+        fromNodes: uniqueNodes,
+        toNodes: [],
+        commonDevices: commonDevices,
+        checkedPins: checkedList
+      };
+
+      const pillsHtml = uniqueNodes.map(n => {
+        const hex = nodeColorMap[n];
+        const pinCount = (state.nodeMap[n] || state.nodeMap[cleanNodeName(n)])?.pins.length || 0;
+        return `<span class="node-color-pill" style="background-color:${hex};">${n} (${pinCount}p)</span>`;
+      }).join(' ');
+
+      const pinLabels = checkedList.map(p => p.ref || p.pinNum).join(', ');
+      document.getElementById('modalNetInfoBadge').innerText = `Paralleled ${checkedList.length} pin(s) / ${uniqueNodes.length} node(s)`;
+
+      document.getElementById('notesBox').innerHTML = `
+        <b>Notes:</b> ⚡ PARALLEL SHORT VIEW (${checkedList.length} ticked: ${pinLabels})<br>
+        • <b>Nodes:</b> ${pillsHtml || '<span style="color:var(--text-muted);">Unconnected pins only</span>'}<br>
+        • <b>Bridging Devices:</b> <span style="color:var(--accent-red); font-weight:bold;">${commonDevices.join(', ') || 'None'}</span>
+      `;
+
+      const summaryBox = document.getElementById('shortSummaryPanel');
+      summaryBox.style.display = 'block';
+      summaryBox.innerHTML = `
+        <div style="color:var(--accent-yellow); font-weight:600; margin-bottom: 6px;">⚡ Parallel Checked Pins Analyzed (${checkedList.length} Pins, ${uniqueNodes.length} Nodes):</div>
+        <div style="margin-bottom: 4px;">• <b>Ticked Pins:</b> ${pinLabels}</div>
+        <div style="margin-bottom: 4px;">• <b>Paralleled Nodes:</b> ${pillsHtml || '<span style="color:var(--text-muted);">None</span>'}</div>
+        <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--panel-border);">
+          • <b style="color:var(--accent-red);">Bridging Devices:</b> 
+          ${commonDevices.length > 0 ? `<b style="color:var(--accent-red);">${commonDevices.join(', ')}</b>` : '<span style="color:var(--text-muted);">None detected</span>'}
+        </div>
+      `;
+
+      scheduleRender();
+    }
+
+    document.getElementById('modalParallelShortBtn').addEventListener('click', parallelCheckedNodes);
 
     document.getElementById('modalConnectedDevsBtn').addEventListener('click', () => {
       const pin = state.selectedPin;
@@ -1812,6 +2467,7 @@
 
       document.getElementById('modalNetInfoBadge').innerText = `Net: ${cleanNet} (${connectedPins.length} pins)`;
 
+      document.getElementById('modalSearchPin').value = '';
       renderModalTable(connectedPins, pin);
       highlightPinNode(pin);
     });
@@ -1821,8 +2477,9 @@
       state.modalViewMode = 'component';
       document.getElementById('modalCompPinsBtn').style.display = 'none';
       document.getElementById('modalConnectedDevsBtn').style.display = 'inline-flex';
-      document.getElementById('modalNetInfoBadge').innerText = '';
+      updateCheckedBadge();
 
+      document.getElementById('modalSearchPin').value = '';
       renderModalTable(comp ? comp.pins : (state.selectedPin ? [state.selectedPin] : []), state.selectedPin);
     });
 
@@ -1850,17 +2507,12 @@
     document.getElementById('modalCloseBtn').addEventListener('click', () => {
       document.getElementById('deviceEntryModal').style.display = 'none';
     });
-    document.getElementById('closeModalBtn').addEventListener('click', () => {
-      document.getElementById('deviceEntryModal').style.display = 'none';
-    });
 
     document.getElementById('btnOpenShortFinder').addEventListener('click', () => {
       showModal('shortFinderModal');
     });
+    
     document.getElementById('btnCloseShortModal').addEventListener('click', () => {
-      document.getElementById('shortFinderModal').style.display = 'none';
-    });
-    document.getElementById('closeShortModalBtn').addEventListener('click', () => {
       document.getElementById('shortFinderModal').style.display = 'none';
     });
 
@@ -1871,7 +2523,6 @@
       let toNodes = [];
       let explicitCommonDevices = [];
 
-      // Extract Manual Inputs
       let manualFrom = document.getElementById('shortFromNodeInput').value.trim();
       let manualTo = document.getElementById('shortToNodeInput').value.trim();
 
@@ -1882,7 +2533,6 @@
         toNodes = manualTo.split(/[\s,]+/).map(cleanNodeName).filter(Boolean);
       }
 
-      // Extract Log Snippet text if pasted
       if (logText) {
         const fromIdx = logText.search(/From:/i);
         const toIdx = logText.search(/To:/i);
@@ -1929,7 +2579,6 @@
         return;
       }
 
-      // Normalize Node Names against Loaded Board Netlist
       const normalizeNode = (n) => {
         let clean = cleanNodeName(n);
         return (state.nodeMap[clean] || state.nodeMap[n])?.name || clean;
@@ -1937,18 +2586,16 @@
 
       fromNodes = [...new Set(fromNodes.map(normalizeNode))].filter(Boolean);
       toNodes = [...new Set(toNodes.map(normalizeNode))].filter(Boolean);
-      toNodes = toNodes.filter(tn => !fromNodes.includes(tn)); // Prevent duplicate overlap
+      toNodes = toNodes.filter(tn => !fromNodes.includes(tn));
 
       let allNodesList = [...fromNodes, ...toNodes];
 
-      // Assign Distinct Colors From Provided Palette
       let nodeColorMap = {};
       allNodesList.forEach((n, idx) => {
         const colorObj = SHORT_PALETTE[idx % SHORT_PALETTE.length];
         nodeColorMap[n] = colorObj.hex;
       });
 
-      // Automated Bridging IC Detection: IC must connect to at least 1 "From Group" Node AND at least 1 "To Group" Node
       let commonDevices = [...explicitCommonDevices];
       const fromNodeSet = new Set(fromNodes);
       const toNodeSet = new Set(toNodes);
@@ -1977,6 +2624,7 @@
         }
       });
 
+      state.highlightedNode = null;
       state.shortHighlight = {
         nodeColorMap: nodeColorMap,
         fromNodes: fromNodes,
@@ -1984,7 +2632,6 @@
         commonDevices: commonDevices
       };
 
-      // Render Modal Summary with Group-Based Color Badges
       let fromPillsHtml = fromNodes.map(n => {
         const hex = nodeColorMap[n] || '#38bdf8';
         const pinCount = (state.nodeMap[n] || state.nodeMap[cleanNodeName(n)])?.pins.length || 0;
@@ -2009,7 +2656,6 @@
         </div>
       `;
 
-      // ONLY display Suspect ICs in the left status panel box
       document.getElementById('notesBox').innerHTML = `<b>Notes:</b> ⚡ SHORT DEBUG<br>• <b>Suspect ICs (Bridging From & To):</b> <span style="color:var(--accent-red); font-weight:bold;">${commonDevices.join(', ') || 'None'}</span>`;
 
       scheduleRender();
@@ -2035,7 +2681,6 @@
         
         const connectedNets = [...new Set(comp.pins.map(p => p.nodeName).filter(n => n && n !== 'UNCONNECTED'))];
         document.getElementById('notesBox').innerHTML = `<b>Notes:</b> Highlighted Device [${comp.name}] (${comp.pins.length} pins, ${comp.side} side) | Connected Nets: ${connectedNets.slice(0, 5).join(', ')}${connectedNets.length > 5 ? '...' : ''}`;
-        document.getElementById('modalDesignator').value = comp.name;
         scheduleRender();
       } else {
         document.getElementById('notesBox').innerText = `Notes: Device "${query}" not found.`;
@@ -2061,10 +2706,39 @@
       }
     }
 
+    function searchPin() {
+      const query = document.getElementById('searchPinInput').value.trim().toUpperCase();
+      if (!query) return;
+
+      let foundPin = null;
+      
+      if (query.includes('.')) {
+         foundPin = state.allPins.find(p => p.ref === query);
+      } else if (state.selectedComponent) {
+         foundPin = state.selectedComponent.pins.find(p => p.pinNum === query);
+      } else {
+         foundPin = state.allPins.find(p => p.pinNum === query);
+      }
+
+      if (foundPin) {
+         state.selectedPin = foundPin;
+         if (foundPin.component) state.selectedComponent = state.components[foundPin.component];
+         const compStr = foundPin.component ? `Component [${foundPin.component}]` : `No Component`;
+         document.getElementById('notesBox').innerHTML = `<b>Notes:</b> Found Pin ${foundPin.ref || foundPin.pinNum} in ${compStr} (${foundPin.side} side)`;
+         scheduleRender();
+      } else {
+         document.getElementById('notesBox').innerText = `Notes: Pin "${query}" not found.`;
+      }
+    }
+
     document.getElementById('btnSearchDevice').addEventListener('click', searchDevice);
     document.getElementById('searchDeviceInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchDevice(); });
+    
     document.getElementById('btnSearchNode').addEventListener('click', searchNode);
     document.getElementById('searchNodeInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchNode(); });
+
+    document.getElementById('btnSearchPin').addEventListener('click', searchPin);
+    document.getElementById('searchPinInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchPin(); });
 
     document.getElementById('btnZoomIn').addEventListener('click', () => {
       state.transform.scale *= 1.25;
@@ -2104,6 +2778,7 @@
     document.getElementById('chkTopComp').addEventListener('change', (e) => { state.visibility.topComp = e.target.checked; overviewCacheValid = false; scheduleRender(); });
     document.getElementById('chkBottomComp').addEventListener('change', (e) => { state.visibility.bottomComp = e.target.checked; overviewCacheValid = false; scheduleRender(); });
 
+    syncSettingsUI();
     resizeCanvas();
   </script>
 </body>
